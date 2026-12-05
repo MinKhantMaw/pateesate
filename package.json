@@ -6,10 +6,12 @@
   "scripts": {
     "dev": "vite",
     "build": "tsc -b && vite build",
+    "gen:audio": "node --experimental-strip-types scripts/generate-audio.mjs",
     "lint": "oxlint",
     "preview": "vite preview"
   },
   "dependencies": {
+    "framer-motion": "^15.0.1",
     "lucide-react": "^1.66.0",
     "react": "^18.3.1",
     "react-dom": "^18.3.1",

@@ -119,6 +119,26 @@ export function SettingsPage() {
             onChange={(event) => update({ sound: event.target.checked })}
           />
         </label>
+        <label className="setting-row">
+          <strong>စာသားဖတ်ပြခြင်း</strong>
+          <select className="text-input theme-select" value={store.settings.readAloud} onChange={(event) => update({ readAloud: event.target.value as Settings["readAloud"] })}>
+            <option value="off">ပိတ်ထားမည်</option>
+            <option value="manual">ကိုယ်တိုင်ဖွင့်မည်</option>
+            <option value="onTap">စိပ်တိုင်း ဖတ်ပြမည်</option>
+          </select>
+        </label>
+        <label className="setting-row">
+          <strong>ဖတ်ပြသံ အကျယ်</strong>
+          <input className="audio-volume" type="range" min="0" max="1" step="0.05" value={store.settings.audioVolume} onChange={(event) => update({ audioVolume: Number(event.target.value) })} />
+        </label>
+        <label className="setting-row">
+          <strong>ဖတ်ပြနှုန်း</strong>
+          <select className="text-input theme-select" value={store.settings.audioRate} onChange={(event) => update({ audioRate: Number(event.target.value) as Settings["audioRate"] })}>
+            <option value="0.75">နှေး</option>
+            <option value="1">ပုံမှန်</option>
+            <option value="1.25">မြန်</option>
+          </select>
+        </label>
         <RoundSettings
           beadsPerRound={store.settings.beadsPerRound}
           goalRounds={store.settings.goalRounds}

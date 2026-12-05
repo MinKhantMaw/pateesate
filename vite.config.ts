@@ -8,6 +8,7 @@ export default defineConfig({
   plugins: [react(), VitePWA({
     injectRegister: null,
     registerType: 'autoUpdate',
+    workbox: { globPatterns: ['**/*.{js,css,html,ico,png,svg,webmanifest,mp3}', 'audio/manifest.json'] },
     manifest: {
       name: 'ပုတီးစိပ်',
       short_name: 'ပုတီးစိပ်',

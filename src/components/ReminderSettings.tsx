@@ -42,11 +42,11 @@ export function ReminderSettings() {
       if (enabled) {
         setSettings((previous) => ({ ...previous, reminders: true }));
         if (needsInstall || !pushSupported()) {
-          setMessage("ဤဘရောက်ဇာတွင် push သတိပေးချက် မရနိုင်ပါ။");
+          setMessage("ဤဘရောက်ဇာတွင် ပြင်ပသတိပေးချက် မရနိုင်ပါ။");
           return;
         }
         if (!pushConfigured()) {
-          setMessage("Push သတိပေးချက်ကို မသတ်မှတ်ရသေးပါ။");
+          setMessage("ပြင်ပသတိပေးချက်ကို မသတ်မှတ်ရသေးပါ။");
           return;
         }
         const result =
@@ -57,7 +57,7 @@ export function ReminderSettings() {
         if (result !== "granted") return;
         const sdk = await getPushSDK();
         if (!sdk.Notifications.isPushSupported()) {
-          setMessage("ဤဘရောက်ဇာတွင် push သတိပေးချက် မရနိုင်ပါ။");
+          setMessage("ဤဘရောက်ဇာတွင် ပြင်ပသတိပေးချက် မရနိုင်ပါ။");
           return;
         }
         await sdk.User.PushSubscription.optIn();
@@ -74,7 +74,7 @@ export function ReminderSettings() {
         setSettings((previous) => ({ ...previous, reminders: false }));
       }
     } catch {
-      setMessage("Push သတိပေးချက်ကို ပြောင်း၍ မရပါ။ နောက်တစ်ကြိမ် ကြိုးစားပါ။");
+      setMessage("ပြင်ပသတိပေးချက်ကို ပြောင်း၍ မရပါ။ နောက်တစ်ကြိမ် ကြိုးစားပါ။");
     } finally {
       setBusy(false);
     }
@@ -106,14 +106,14 @@ export function ReminderSettings() {
                 : "ဤဘရောက်ဇာတွင် သတိပေးချက် မရနိုင်ပါ။"}
         </p>
         {permission === "denied" && (
-          <p>ဘရောက်ဇာ၏ site settings တွင် notifications ကို ခွင့်ပြုပေးပါ။</p>
+          <p>ဘရောက်ဇာ၏ ဝဘ်ဆိုက်ဆက်တင်တွင် သတိပေးချက်များကို ခွင့်ပြုပေးပါ။</p>
         )}
         {needsInstall && (
           <p>
-            Share ခလုတ်ကိုနှိပ်ပြီး Add to Home Screen လုပ်မှ သတိပေးချက်ရပါမည်
+            မျှဝေရန် ခလုတ်မှ ပင်မမျက်နှာပြင်သို့ ထည့်ပြီးမှ သတိပေးချက်ရပါမည်။
           </p>
         )}
-        {workerFailed && <p>App service worker ကို ဖွင့်၍ မရပါ။</p>}
+        {workerFailed && <p>နောက်ကွယ်ဝန်ဆောင်မှုကို ဖွင့်၍ မရပါ။</p>}
         {message && <p>{message}</p>}
       </div>
     </div>

@@ -21,6 +21,13 @@ Terminal တွင် ပြထားသော local URL ကို browser ဖ�
 
 HashRouter နှင့် relative asset paths သုံးထားသောကြောင့် static hosting နှင့် repository subpath တွင် rewrite rule မလိုပါ။ Wake lock၊ vibration နှင့် browser API အချို့အတွက် HTTPS သို့မဟုတ် localhost လိုအပ်နိုင်သည်။ Noto Sans Myanmar ကို Google Fonts မှရယူပြီး မရလျှင် စက်တွင်ရှိသော Pyidaungsu/အခြား Myanmar font သုံးသည်။
 
+## စာသားဖတ်ပြသံ ပြင်ဆင်ရန်
+
+- စက်တွင်သာ `.env.local` ဖိုင်ဖန်တီးပြီး `AZURE_SPEECH_KEY` နှင့် `AZURE_SPEECH_REGION` ကို သတ်မှတ်ပါ။ ဤဖိုင်ကို Git သို့ မတင်ပါနှင့်။ Azure သို့ မူလစာသားများကို ပို့၍ အသံထုတ်မည်ဖြစ်ပြီး ဝန်ဆောင်ခ ကုန်နိုင်ပါသည်။
+- `npm run gen:audio` ဖြင့် မူလစာသားတစ်ခုစီ၏ MP3 နှင့် manifest ကို `public/audio/` တွင် ထုတ်ပါ။ အခြားအသံအတွက် `npm run gen:audio -- --voice my-MM-ThihaNeural` သုံးနိုင်သည်။ ရှိပြီးသားဖိုင်များကို ကျော်မည်။ ပြန်ထုတ်ရန် `--force` ထည့်ပါ။
+- အသံဖိုင်များကို deploy မလုပ်မီ ဖန်တီးပြီး build တွင် ထည့်ထားရန်လိုသည်။ Build ကိုယ်တိုင် Azure ကို မခေါ်ပါ။ အသစ်ထုတ်ပြီးနောက် ပြန် build/deploy လုပ်ပါ။ PWA ကို အွန်လိုင်းတွင် ပထမဆုံးဖွင့်ပြီး ဖိုင်များ cache လုပ်ပြီးမှ အော့ဖ်လိုင်းတွင် အသုံးပြုနိုင်သည်။
+- ဆက်တင်တွင် ဖတ်ပြခြင်း၊ အသံအကျယ်နှင့် နှုန်းကို ရွေးနိုင်သည်။ ဖိုင်မရှိလျှင် စက်တွင် မြန်မာအသံရှိမှ ၎င်းကို သုံးမည်။ အသံမရလည်း စိပ်ခြင်း ဆက်လုပ်နိုင်သည်။ စက်အသံကို အသုံးပြုရန် ကွန်ရက်လိုအပ်ခြင်း ရှိမရှိသည် စက်ပေါ်မူတည်သည်။
+
 ## သတိပေးချက် သတ်မှတ်ရန်
 
 - `.env.example` ပါ `VITE_ONESIGNAL_APP_ID` ကို OneSignal App ID ဖြင့် build environment သို့ ထည့်ပါ။ OneSignal တွင် Web Push ကို Custom Code အဖြစ် သတ်မှတ်ပြီး site URL ကို အသုံးပြုမည့် HTTPS origin နှင့် တူညီစေပါ။ Localhost စမ်းသပ်ရန် OneSignal app သီးခြားသုံးပါ။

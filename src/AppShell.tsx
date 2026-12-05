@@ -28,8 +28,8 @@ function Layout() {
   const installed = window.matchMedia("(display-mode: standalone)").matches || (navigator as Navigator & { standalone?: boolean }).standalone;
   const onboarding = [
     { icon: Hand, title: "နှိပ်ပြီး စိပ်ပါ", text: "မျက်နှာပြင်အောက်ပိုင်းကို နှိပ်တိုင်း တစ်ကြိမ်စိပ်ပါမည်။" },
-    { icon: Smartphone, title: "ဤဖုန်းတွင် သိမ်းပါမည်", text: "မှတ်တမ်းများသည် ဤဖုန်းတွင်သာ ရှိပါသည်။ မပျောက်စေရန် backup ထုတ်ထားပါ။" },
-    { icon: Share, title: "ပင်မမျက်နှာပြင်သို့ ထည့်ပါ", text: "ဘရောက်ဇာ၏ မျှဝေမီနူးမှ Add to Home Screen ကို ရွေးပါ။" },
+    { icon: Smartphone, title: "ဤဖုန်းတွင် သိမ်းပါမည်", text: "မှတ်တမ်းများသည် ဤဖုန်းတွင်သာ ရှိပါသည်။ မပျောက်စေရန် အရန်ဖိုင် ထုတ်ထားပါ။" },
+    { icon: Share, title: "ပင်မမျက်နှာပြင်သို့ ထည့်ပါ", text: "ဘရောက်ဇာ၏ မျှဝေမီနူးမှ ပင်မမျက်နှာပြင်သို့ ထည့်ရန် ရွေးပါ။" },
   ];
   const currentStep = onboarding[onboardingStep];
   function advanceOnboarding() {
@@ -80,8 +80,8 @@ function Layout() {
         </div>
       )}
       <ReminderBanner key={settings.reminders ? "on" : "off"} />
-      {!counterScreen && backupDue && <div className="safety-banner" role="status"><Download size={20} aria-hidden="true" /><Link to="/settings?export=1">ဒေတာ backup လုပ်ထားပါ</Link><button className="icon-button" aria-label="သတိပေးချက်ပိတ်မည်" title="ပိတ်မည်" onClick={() => setSettings(previous => ({ ...previous, backupReminderDismissedAt: new Date().toISOString() }))}><X size={18} /></button></div>}
-      {!counterScreen && settings.onboardingComplete && ios && safari && !installed && !settings.iosHintDismissed && <div className="safety-banner" role="status"><Share size={20} aria-hidden="true" /><span>ဒေတာ မပျောက်စေရန် Share မှ Add to Home Screen ကို ရွေးပါ။</span><button className="icon-button" aria-label="သတိပေးချက်ပိတ်မည်" title="ပိတ်မည်" onClick={() => setSettings(previous => ({ ...previous, iosHintDismissed: true }))}><X size={18} /></button></div>}
+      {!counterScreen && backupDue && <div className="safety-banner" role="status"><Download size={20} aria-hidden="true" /><Link to="/settings?export=1">မှတ်တမ်း အရန်ဖိုင် ထုတ်ထားပါ</Link><button className="icon-button" aria-label="သတိပေးချက်ပိတ်မည်" title="ပိတ်မည်" onClick={() => setSettings(previous => ({ ...previous, backupReminderDismissedAt: new Date().toISOString() }))}><X size={18} /></button></div>}
+      {!counterScreen && settings.onboardingComplete && ios && safari && !installed && !settings.iosHintDismissed && <div className="safety-banner" role="status"><Share size={20} aria-hidden="true" /><span>မှတ်တမ်း မပျောက်စေရန် မျှဝေမီနူးမှ ပင်မမျက်နှာပြင်သို့ ထည့်ရန် ရွေးပါ။</span><button className="icon-button" aria-label="သတိပေးချက်ပိတ်မည်" title="ပိတ်မည်" onClick={() => setSettings(previous => ({ ...previous, iosHintDismissed: true }))}><X size={18} /></button></div>}
       <Routes>
         <Route path="/" element={<Home />} />
         <Route path="/category/:categoryId" element={<CategoryPage />} />

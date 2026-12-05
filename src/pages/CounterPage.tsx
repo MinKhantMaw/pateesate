@@ -3,6 +3,8 @@ import {
   ArrowLeft,
   ChevronLeft,
   ChevronRight,
+  Pause,
+  Play,
   RotateCcw,
   Settings,
   Star,
@@ -19,6 +21,7 @@ import {
   useCounter,
 } from "../hooks/useCounter";
 import { useWakeLock } from "../hooks/useWakeLock";
+import { useChantAudio } from "../hooks/useChantAudio";
 import { useApp } from "../store/AppContextValue";
 import { availableCategories, sequenceKey } from "../utils/data";
 import { defaultCombos } from "../data/defaultCombos";
@@ -143,6 +146,7 @@ export function ComboCounterPage() {
       category={current.category}
       item={current.item}
       comboName={combo.name}
+      nextAudioItem={entries[(index + 1) % entries.length].item}
       onPrevious={() =>
         changeStep((index + entries.length - 1) % entries.length)
       }
@@ -189,11 +193,26 @@ function ChantText({ text }: { text?: string }) {
   return (
     <section className="chant-text-card" aria-label="စာသားအပြည့်အစုံ">
       <div className="chant-text-controls">
-        <button type="button" title="စာလုံးသေးမည်" aria-label="စာလုံးသေးမည်" disabled={index <= 0} onClick={() => setSettings(previous => ({ ...previous, chantTextSize: sizes[index - 1] }))}>A-</button>
-        <button type="button" title="စာလုံးကြီးမည်" aria-label="စာလုံးကြီးမည်" disabled={index >= sizes.length - 1} onClick={() => setSettings(previous => ({ ...previous, chantTextSize: sizes[index + 1] }))}>A+</button>
+        <button type="button" title="စာလုံးသေးမည်" aria-label="စာလုံးသေးမည်" disabled={index <= 0} onClick={() => setSettings(previous => ({ ...previous, chantTextSize: sizes[index - 1] }))}>−</button>
+        <button type="button" title="စာလုံးကြီးမည်" aria-label="စာလုံးကြီးမည်" disabled={index >= sizes.length - 1} onClick={() => setSettings(previous => ({ ...previous, chantTextSize: sizes[index + 1] }))}>+</button>
       </div>
       <div className="chant-text-content" tabIndex={0} style={{ fontSize: size }}>{localizeDigits(text)}</div>
     </section>
+  );
+}
+
+function ReadAloud({ audio, mode }: { audio: ReturnType<typeof useChantAudio>; mode: "off" | "manual" | "onTap" }) {
+  if (mode === "off") return null;
+  return (
+    <div className="read-aloud">
+      {audio.available && (mode === "manual" || !audio.current.audio) && (
+        <button type="button" className="button-outline" onClick={audio.toggle}>
+          {audio.playing ? <Pause size={18} /> : <Play size={18} />}
+          {audio.playing ? "ခဏရပ်မည်" : "ဖတ်ပြမည်"}
+        </button>
+      )}
+      <p role="status">{audio.message}</p>
+    </div>
   );
 }
 
@@ -219,6 +238,7 @@ function CounterScreen({
   category,
   item,
   comboName,
+  nextAudioItem,
   onPrevious,
   onNext,
   wake,
@@ -227,6 +247,7 @@ function CounterScreen({
   category: Category;
   item: ChantItem;
   comboName?: string;
+  nextAudioItem?: ChantItem;
   onPrevious?: () => void;
   onNext?: () => void;
   wake: ReturnType<typeof useWakeLock>;
@@ -258,6 +279,7 @@ function CounterScreen({
   const itemIndex = category.items.findIndex((entry) => entry.id === item.id);
   const previous = category.items[itemIndex - 1];
   const next = category.items[itemIndex + 1];
+  const chantAudio = useChantAudio(item, nextAudioItem ?? next, store.settings);
   function changeTarget(beads: number, goal: number) {
     if (beads === counter.session.target && goal === goalRounds) return;
     if (counter.session.count || counter.session.undo.length)
@@ -282,7 +304,10 @@ function CounterScreen({
         <div className="eyebrow justify-center">
           <span className="eyebrow-dot" /> ယခုစိပ်နေသည်
         </div>
-        <h1>{localizeDigits(item.name)}</h1>
+        <div className="counter-title-row">
+          <h1>{localizeDigits(item.name)}</h1>
+          <ReadAloud audio={chantAudio} mode={store.settings.readAloud} />
+        </div>
         {item.description && <p>{localizeDigits(item.description)}</p>}
       </div>
       <ChantText text={item.fullText} />
@@ -293,9 +318,12 @@ function CounterScreen({
             rounds={roundsDone}
             style={store.settings.beadStyle}
             glow={store.settings.glowEffect}
+            textSize={store.settings.chantTextSize}
             disabled={counter.session.goalReached}
             onClick={() => {
-              if (counter.tap()) {
+              const completedRound = counter.tap();
+              if (store.settings.readAloud === "onTap") chantAudio.play(item);
+              if (completedRound) {
                 const goal = (roundsDone + 1) % goalRounds === 0;
                 if (goal && !window.matchMedia("(prefers-reduced-motion: reduce)").matches) setGoalDialogReady(false);
                 milestoneFeedback(
@@ -503,6 +531,7 @@ function SequenceScreen({
     : initial;
   const current = items[sequence.currentIndex];
   const next = items[(sequence.currentIndex + 1) % items.length];
+  const chantAudio = useChantAudio(current, next, store.settings);
   const beadsPerRound = sequence.beadsPerRound ?? store.settings.beadsPerRound;
   const goalRounds = sequence.goalRounds ?? store.settings.goalRounds;
   const section =
@@ -590,7 +619,10 @@ function SequenceScreen({
           key={`${sequence.currentIndex}:${current.id}`}
           className="sequence-name"
         >
-          <h1>{localizeDigits(current.name)}</h1>
+          <div className="counter-title-row">
+            <h1>{localizeDigits(current.name)}</h1>
+            <ReadAloud audio={chantAudio} mode={store.settings.readAloud} />
+          </div>
           {current.description && <p>{localizeDigits(current.description)}</p>}
         </div>
         {steps[sequence.currentIndex].repeat > 1 && (
@@ -615,7 +647,7 @@ function SequenceScreen({
         >
           <span
             style={{
-              width: `${((sequence.currentIndex + 1) / items.length) * 100}%`,
+              transform: `scaleX(${(sequence.currentIndex + 1) / items.length})`,
             }}
           />
         </div>
@@ -629,10 +661,13 @@ function SequenceScreen({
             rounds={sequence.passes}
             style={store.settings.beadStyle}
             glow={store.settings.glowEffect}
+            textSize={store.settings.chantTextSize}
             disabled={sequence.goalReached}
             onClick={() => {
               counterFeedback(store.settings.vibration, store.settings.sound);
-              if (store.incrementSequence(sequence, steps)) {
+              const completedRound = store.incrementSequence(sequence, steps);
+              if (store.settings.readAloud === "onTap") chantAudio.play(current);
+              if (completedRound) {
                 const goal = (sequence.passes + 1) % goalRounds === 0;
                 if (goal && !window.matchMedia("(prefers-reduced-motion: reduce)").matches) setGoalDialogReady(false);
                 milestoneFeedback(

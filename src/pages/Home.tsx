@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Plus, Star } from "lucide-react";
+import { Play, Plus, Star } from "lucide-react";
 import { Link } from "react-router-dom";
 import { CategoryCard } from "../components/CategoryCard";
 import { ConfirmDialog } from "../components/ConfirmDialog";
@@ -12,6 +12,7 @@ import type { Category, CounterMode } from "../types";
 export function Home() {
   const {
     categories,
+    combos,
     setCategories,
     counts,
     clearCounterModes,
@@ -19,6 +20,17 @@ export function Home() {
     setSettings,
   } = useApp();
   const catalog = availableCategories(categories);
+  const itemIds = new Set(catalog.flatMap((category) => category.items.map((item) => item.id)));
+  const resumePaths = new Set([
+    ...catalog.flatMap((category) =>
+      category.items.map((item) => `/category/${category.id}/item/${item.id}`),
+    ),
+    ...combos
+      .filter((combo) => combo.steps.length > 0 && combo.steps.every((step) => itemIds.has(step.itemId)))
+      .map((combo) => `/combo/${encodeURIComponent(combo.id)}`),
+  ]);
+  const resumePath = settings.lastCounterPath;
+  const canResume = resumePath !== undefined && resumePaths.has(resumePath);
   const pinned = catalog.flatMap((category) =>
     category.items
       .filter((item) => settings.pinnedItems.includes(item.id))
@@ -59,7 +71,15 @@ export function Home() {
   }
   return (
     <main className="page-wrap">
-      {/* {canResume ? <Link className="button-primary resume-button" to={resumePath!}><Play size={22} /> ဆက်စိပ်မည်</Link> : <button className="button-primary resume-button" disabled><Play size={22} /> ဆက်စိပ်မည်</button>} */}
+      {canResume ? (
+        <Link className="button-primary resume-button" to={resumePath}>
+          <Play size={22} /> ဆက်စိပ်မည်
+        </Link>
+      ) : (
+        <button className="button-primary resume-button" disabled>
+          <Play size={22} /> ဆက်စိပ်မည်
+        </button>
+      )}
       <div className="page-heading home-heading">
         <div>
           <div className="eyebrow">
